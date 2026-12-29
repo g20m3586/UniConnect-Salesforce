@@ -1,0 +1,133 @@
+
+<template>
+    <lightning-modal-header
+        label="Manage Support Request">
+    </lightning-modal-header>
+
+    <lightning-modal-body>
+
+        <template lwc:if={isLoading}>
+            <lightning-spinner
+                alternative-text="Loading request details">
+            </lightning-spinner>
+        </template>
+
+        <template lwc:elseif={errorMessage}>
+            <div class="slds-text-color_error slds-p-around_medium">
+                {errorMessage}
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <div class="slds-box slds-theme_default slds-m-bottom_medium">
+
+                <h2 class="slds-text-heading_medium slds-m-bottom_small">
+                    {request.Name}
+                </h2>
+
+                <p class="slds-text-heading_small slds-m-bottom_medium">
+                    {request.Subject__c}
+                </p>
+
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Priority</p>
+                        <p>{request.Priority__c}</p>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Request Type</p>
+                        <p>{request.Request_Type__c}</p>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Days Open</p>
+                        <p>{request.Days_Open__c}</p>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Current Status</p>
+                        <p>{request.Status__c}</p>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Escalated</p>
+                        <p>{request.Escalated__c}</p>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                        <p class="slds-text-title">Overdue</p>
+                        <p>{request.Overdue__c}</p>
+                    </div>
+
+                </div>
+
+                <div class="slds-m-top_medium">
+                    <p class="slds-text-title slds-m-bottom_x-small">
+                        Description
+                    </p>
+                    <lightning-formatted-text
+                        value={request.Description__c}>
+                    </lightning-formatted-text>
+                </div>
+
+            </div>
+
+            <div class="slds-m-top_large">
+
+                <h2 class="slds-text-heading_medium slds-m-bottom_medium">
+                    Update Request
+                </h2>
+
+                <lightning-combobox
+                    name="status"
+                    label="Request Status"
+                    value={selectedStatus}
+                    options={statusOptions}
+                    onchange={handleStatusChange}
+                    required>
+                </lightning-combobox>
+
+                <lightning-textarea
+                    class="slds-m-top_medium"
+                    name="resolutionNotes"
+                    label="Resolution Notes"
+                    value={resolutionNotes}
+                    onchange={handleNotesChange}
+                    required={requiresResolutionNotes}
+                    message-when-value-missing="Resolution notes are required when resolving or closing a request.">
+                </lightning-textarea>
+
+                <template lwc:if={requiresResolutionNotes}>
+                    <p class="slds-text-color_weak slds-text-body_small slds-m-top_x-small">
+                        Resolution notes are mandatory for this status.
+                    </p>
+                </template>
+
+            </div>
+
+        </template>
+
+    </lightning-modal-body>
+
+    <lightning-modal-footer>
+
+        <lightning-button
+            label="Cancel"
+            onclick={handleCancel}
+            disabled={isSaving}>
+        </lightning-button>
+
+        <lightning-button
+            class="slds-m-left_small"
+            label="Save Changes"
+            variant="brand"
+            onclick={handleSave}
+            disabled={isLoading}
+            loading={isSaving}>
+        </lightning-button>
+
+    </lightning-modal-footer>
+</template>
